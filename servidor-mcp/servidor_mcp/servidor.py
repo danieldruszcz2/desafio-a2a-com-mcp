@@ -1,24 +1,57 @@
 """Servidor MCP da central de salas: tools, resource e criação do MCPServer."""
 
+import dataclasses
+import json
+from collections.abc import Mapping
+from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
+from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
 from mcp.server.mcpserver import (
     AcceptedElicitation,
+    CancelledElicitation,
+    DeclinedElicitation,
+    Elicit,
     ElicitationResult,
     MCPServer,
     RequestStateSecurity,
     Resolve,
 )
-from mcp.types import CallToolResult, TextContent
-from pydantic import BaseModel
+from mcp.shared.exceptions import MCPError
+from mcp.types import INVALID_PARAMS, CallToolResult, InputRequiredResult, TextContent
+from pydantic import BaseModel, ConfigDict, Field, create_model
 
-from .dominio import DIR_DADOS, Estado, Reserva, carregar, conflitos, validar_pedido
-from .mensagens import DESC_CONSULTAR, DESC_LISTAR, DESC_RESERVAR, SEM_ALTERNATIVAS
+from .dominio import (
+    DIR_DADOS,
+    Estado,
+    Reserva,
+    alternativas,
+    carregar,
+    conflitos,
+    instante,
+    validar_pedido,
+)
+from .mensagens import (
+    DESC_CONSULTAR,
+    DESC_LISTAR,
+    DESC_RESERVAR,
+    DESCRICAO_ESCOLHA,
+    ESTADO_INVALIDO,
+    MENSAGEM_PERGUNTA,
+    MOTIVO_RECUSADO,
+    SALA_INDISPONIVEL,
+    SEM_ALTERNATIVAS,
+)
 
 # Estado em memória do processo, carregado em criar_servidor. As tools, o resource e o resolver
 # são funções de módulo e leem daqui.
 _estado: Estado
+
+# Contexto de um único tools/call, criado e descartado pelo middleware selar_ofertadas. Guarda,
+# em "ofertadas", as alternativas mostradas ao cliente na pausa. O default é None, e nunca um
+# dict, para que nenhum request enxergue o dict de outro.
+_rodada: ContextVar[dict | None] = ContextVar("rodada", default=None)
 
 
 class SalaOut(BaseModel):
@@ -68,6 +101,89 @@ class Falha:
     mensagem: str
 
 
+def _sem_titulo(schema: dict[str, Any]) -> None:
+    schema.pop("title", None)
+
+
+def _const_vira_enum(schema: dict[str, Any]) -> None:
+    # Com uma alternativa só, o pydantic gera "const". A elicitation de form só define seleção
+    # por "enum", então o campo continua sendo uma lista, de um item.
+    if "const" in schema:
+        schema["enum"] = [schema.pop("const")]
+
+
+def schema_escolha(ofertadas: list[str]) -> type[BaseModel]:
+    """Modelo da pergunta de conflito: um campo `sala` restrito às alternativas oferecidas.
+
+    O SDK renderiza o requestedSchema a partir dele e valida a resposta do cliente contra ele.
+    """
+    return create_model(
+        "EscolhaDeSala",
+        __config__=ConfigDict(json_schema_extra=_sem_titulo),
+        sala=(
+            Literal[tuple(ofertadas)],
+            Field(title="Sala", description=DESCRICAO_ESCOLHA, json_schema_extra=_const_vira_enum),
+        ),
+    )
+
+
+def _abrir_estado(texto: str) -> tuple[str, list[str]]:
+    try:
+        dados = json.loads(texto)
+    except ValueError:
+        dados = None
+    if (
+        isinstance(dados, dict)
+        and isinstance(dados.get("sdk"), str)
+        and isinstance(dados.get("ofertadas"), list)
+        and all(isinstance(sala, str) for sala in dados["ofertadas"])
+    ):
+        return dados["sdk"], dados["ofertadas"]
+    raise MCPError(code=INVALID_PARAMS, message=ESTADO_INVALIDO)
+
+
+def _pede_entrada(resultado: HandlerResult) -> bool:
+    if isinstance(resultado, InputRequiredResult):
+        return True
+    return isinstance(resultado, Mapping) and resultado.get("resultType") == "input_required"
+
+
+async def selar_ofertadas(ctx: ServerRequestContext[Any, Any], call_next: CallNext) -> HandlerResult:
+    """Leva as alternativas oferecidas na pausa dentro do requestState, ao lado do estado do SDK.
+
+    Roda dentro do boundary do SDK: na entrada o requestState já foi verificado e chega como
+    texto puro, e na saída o texto devolvido aqui é o que o boundary sela. O estado do SDK é
+    repassado intacto, e o servidor não guarda nada entre a pausa e o retry.
+    """
+    if ctx.method != "tools/call":
+        return await call_next(ctx)
+
+    rodada: dict = {}
+    if ctx.params is not None and ctx.params.get("requestState") is not None:
+        estado_sdk, ofertadas = _abrir_estado(ctx.params["requestState"])
+        rodada["ofertadas"] = ofertadas
+        ctx = dataclasses.replace(ctx, params={**ctx.params, "requestState": estado_sdk})
+
+    token = _rodada.set(rodada)
+    try:
+        resultado = await call_next(ctx)
+    finally:
+        _rodada.reset(token)
+
+    if not _pede_entrada(resultado) or "ofertadas" not in rodada:
+        return resultado
+    if isinstance(resultado, Mapping):
+        estado_sdk = resultado.get("requestState")
+    else:
+        estado_sdk = resultado.request_state
+    if not isinstance(estado_sdk, str):
+        return resultado
+    selado = json.dumps({"sdk": estado_sdk, "ofertadas": rodada["ofertadas"]}, separators=(",", ":"))
+    if isinstance(resultado, Mapping):
+        return {**resultado, "requestState": selado}
+    return resultado.model_copy(update={"request_state": selado})
+
+
 def _erro(mensagem: str) -> CallToolResult:
     # Um CallToolResult devolvido pela tool passa intacto pelo SDK: o cliente recebe só a
     # mensagem, sem o prefixo que o SDK acrescenta quando a tool levanta exceção.
@@ -103,15 +219,30 @@ def consultar_disponibilidade(sala: str, inicio: str, fim: str) -> Disponibilida
 
 # O resolver fica no módulo, e não dentro de criar_servidor: o SDK usa "módulo:nome" dele como
 # chave do inputRequests, e essa chave precisa ser a mesma em qualquer processo.
-async def escolha_de_sala(sala: str, inicio: str, fim: str) -> Livre | Falha:
+async def escolha_de_sala(sala: str, inicio: str, fim: str) -> Livre | Falha | Elicit[Any]:
+    """Decide o pedido de reserva: segue livre, falha, ou pergunta qual alternativa usar.
+
+    O SDK roda o resolver de novo no retry. Nessa rodada a pergunta é refeita com as
+    alternativas que vieram seladas, sem olhar o conflito atual: assim ela é idêntica à da pausa
+    e a resposta é validada contra o que o cliente viu. Se a sala escolhida foi ocupada nesse
+    meio tempo, quem responde é a tool.
+    """
     pedido = validar_pedido(_estado, sala, inicio, fim)
     if isinstance(pedido, str):
         return Falha(pedido)
+
+    rodada = _rodada.get()
+    if "ofertadas" in rodada:
+        return Elicit(MENSAGEM_PERGUNTA, schema_escolha(rodada["ofertadas"]))
+
     a, b = pedido
     if not conflitos(_estado.reservas, sala, a, b):
         return Livre()
-    # Um intervalo ocupado nunca é reservado por cima: sem pergunta ao cliente, o pedido falha.
-    return Falha(SEM_ALTERNATIVAS)
+    candidatas = alternativas(_estado.salas, _estado.reservas, sala, a, b)
+    if not candidatas:
+        return Falha(SEM_ALTERNATIVAS)
+    rodada["ofertadas"] = candidatas
+    return Elicit(MENSAGEM_PERGUNTA, schema_escolha(candidatas))
 
 
 def _concluida(reserva: Reserva) -> ReservaOut:
@@ -135,12 +266,20 @@ async def reservar_sala(
     responsavel: str,
     decisao: Annotated[ElicitationResult[Any], Resolve(escolha_de_sala)],
 ) -> ReservaOut:
-    # Enquanto o resolver não pergunta, a decisão chega sempre aceita, com Livre ou Falha.
-    if isinstance(decisao, AcceptedElicitation):
-        if isinstance(decisao.data, Falha):
-            return _erro(decisao.data.mensagem)
-        if isinstance(decisao.data, Livre):
-            return _concluida(_estado.criar_reserva(sala, inicio, fim, responsavel))
+    if isinstance(decisao, (DeclinedElicitation, CancelledElicitation)):
+        return ReservaOut(reservado=False, motivo=MOTIVO_RECUSADO)
+
+    escolha = decisao.data
+    if isinstance(escolha, Falha):
+        return _erro(escolha.mensagem)
+    if isinstance(escolha, Livre):
+        return _concluida(_estado.criar_reserva(sala, inicio, fim, responsavel))
+
+    # Uma das alternativas oferecidas na pausa. Ela pode ter sido ocupada depois disso, e nesse
+    # caso não há nova pergunta. A reserva vai para a sala escolhida, nunca para a pedida.
+    if conflitos(_estado.reservas, escolha.sala, instante(inicio), instante(fim)):
+        return _erro(SALA_INDISPONIVEL)
+    return _concluida(_estado.criar_reserva(escolha.sala, inicio, fim, responsavel))
 
 
 def politica_de_uso() -> str:
@@ -155,6 +294,8 @@ def criar_servidor(chave: bytes) -> MCPServer:
         "central-de-salas",
         version="1.0.0",
         request_state_security=RequestStateSecurity(keys=[chave], ttl=600),
+        # O SDK instala este middleware por dentro do boundary que sela e verifica o requestState.
+        middleware=[selar_ofertadas],
         log_level="WARNING",
     )
     # A ordem de registro é a ordem do tools/list.
