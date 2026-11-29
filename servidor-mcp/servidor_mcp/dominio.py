@@ -61,6 +61,22 @@ class Estado:
     politica: Politica
     proximo_numero: int
 
+    def criar_reserva(self, sala: str, inicio: str, fim: str, responsavel: str) -> Reserva:
+        """Gera o próximo id sequencial e guarda a reserva com os textos como recebidos.
+
+        É a única operação que muda o estado do processo.
+        """
+        reserva = Reserva(
+            id=f"res-{self.proximo_numero:04d}",
+            sala=sala,
+            inicio=inicio,
+            fim=fim,
+            responsavel=responsavel,
+        )
+        self.proximo_numero += 1
+        self.reservas.append(reserva)
+        return reserva
+
 
 def _ler(diretorio: Path, nome: str) -> str:
     # read_text usa newline universal: um checkout com CRLF chega aqui com "\n".
