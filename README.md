@@ -52,6 +52,12 @@ MCP_PORT=7401 MCP_PATH=/salas uv run python -m servidor_mcp
 $env:MCP_PORT = "7401"; $env:MCP_PATH = "/salas"; uv run python -m servidor_mcp
 ```
 
+No Git Bash do Windows, o MSYS converte um valor que começa com `/` num caminho do Windows antes de entregá-lo ao Python: `/salas` chega como `C:/Program Files/Git/salas`, e o servidor cai no boot. Lá, prefixe o comando com `MSYS_NO_PATHCONV=1`, ou use o PowerShell:
+
+```bash
+MSYS_NO_PATHCONV=1 MCP_PORT=7401 MCP_PATH=/salas uv run python -m servidor_mcp
+```
+
 Se a configuração for inválida, o boot escreve uma destas mensagens no stderr e sai com código 1, antes de abrir a porta:
 
 | Situação | Mensagem |
@@ -207,7 +213,7 @@ O validador cria reservas, e elas ficam só na memória do servidor MCP. Por iss
 - Com só o servidor MCP no ar, passam as verificações 1 a 20. As verificações 21 a 36 dependem do agente e falham, e o código de saída é 1.
 - No Windows, `localhost` pode resolver primeiro para `::1`. O agente também escuta em `::1` e responde na hora. O servidor MCP escuta só em `127.0.0.1`, então cada request do validador direto a ele espera cerca de 2 segundos pelo fallback. A rodada passa assim mesmo, só fica mais lenta.
 
-Com os processos em outras portas, passe as mesmas ao validador em `--agente` e `--mcp`, e o caminho em `--caminho-mcp` se `MCP_PATH` mudou.
+Com os processos em outras portas, passe as mesmas ao validador em `--agente` e `--mcp`, e o caminho em `--caminho-mcp` se `MCP_PATH` mudou. No Git Bash do Windows, o `--caminho-mcp` também precisa do prefixo `MSYS_NO_PATHCONV=1`, pelo mesmo motivo do servidor.
 
 ## Onde a ponte acontece
 

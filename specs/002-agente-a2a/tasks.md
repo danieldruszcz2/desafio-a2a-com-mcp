@@ -751,13 +751,13 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
   - a mensagem sugerida é, por exemplo, `docs: README com o agente A2A, a ponte e a saida do validador`;
   - se ainda não tiver sido feito, a execução lembra também o commit de documentação: `git add .specify/memory/constitution.md specs/002-agente-a2a/`, com uma mensagem como `docs: constitution, especificacao, plano e tarefas do agente A2A`. O clone limpo de T053 e T054 precisa dos dois commits, porque o servidor espião do Q2 fica em `specs/`;
   - a execução para até o usuário confirmar os commits. Nenhum `git add` nem `git commit` é executado.
-- [ ] T052 Conformidade do repositório (Q15 e itens 3 a 6 da Verificação de Conformidade), depois dos commits:
+- [X] T052 Conformidade do repositório (Q15 e itens 3 a 6 da Verificação de Conformidade), depois dos commits:
   - a busca de higiene sai vazia;
   - `grep -rnE '^\s*(from|import)\s+servidor_mcp' agente/agente` e `grep -rnE '^\s*(from|import)\s+agente' servidor-mcp/servidor_mcp` não acham nada;
   - `grep -A10 '^dependencies' agente/pyproject.toml` mostra só `==`;
   - `git diff --stat 263f17e -- dados exemplos validador` sai vazio;
   - `git ls-files agente` inclui `.python-version`, `pyproject.toml`, `uv.lock` e o pacote, e não inclui `.gitkeep`. `git ls-files servidor-mcp/uv.lock agente/uv.lock` lista os dois.
-- [ ] T053 Verificação final num clone limpo do commit final, que cobre os itens 1, 2 e 9 da Verificação de Conformidade. O clone pode ser feito, por exemplo, com `git clone . <diretório temporário fora do repositório>`.
+- [X] T053 Verificação final num clone limpo do commit final, que cobre os itens 1, 2 e 9 da Verificação de Conformidade. O clone pode ser feito, por exemplo, com `git clone . <diretório temporário fora do repositório>`.
   - A verificação segue só o `README.md`, sem consultar o quickstart nem as Convenções.
   - Todo comando que o README documenta é executado como está escrito, e os blocos de PowerShell rodam no PowerShell. A única troca permitida é a porta: as portas de teste entram pelas variáveis e opções que o próprio README documenta.
   - Conferências:
@@ -776,7 +776,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
     - contra os dois processos recém-iniciados, o validador, com `--agente` e `--mcp` nessas portas, mostra `PASS 01` a `PASS 36` e sai com código 0 (item 1);
     - com os dois processos recém-iniciados de novo, o passo a passo com `curl` do README dá os resultados que ele promete (SC-011).
   - Se algum comando do README não funcionar como está escrito, a correção vai para o README ou para o código e gera uma nova entrega de commit, como em T051.
-- [ ] T054 Cenários manuais ponta a ponta da marca M da spec, no mesmo clone, cada um com os processos recém-iniciados nas portas de teste e conforme `specs/002-agente-a2a/quickstart.md`:
+- [X] T054 Cenários manuais ponta a ponta da marca M da spec, no mesmo clone, cada um com os processos recém-iniciados nas portas de teste e conforme `specs/002-agente-a2a/quickstart.md`:
   1. Q2, que cobre o cenário 4 da US2, a FR-023 e a FR-024:
      - suba o servidor espião com `MCP_PORT=<pm> <python de servidor-mcp/.venv> -I specs/002-agente-a2a/spike/servidor_espiao.py . 2> espiao.log`, com `REQUEST_STATE_SECRET` exportada;
      - suba o agente com `MCP_URL=http://127.0.0.1:<pm>/mcp` e rode `pedir sala-porao 09:00 10:00 Doc`;
