@@ -204,7 +204,7 @@ async def _enviar(id_request: str | int, params: dict, valores: list[str], url: 
     if not _mensagem_valida(mensagem):
         return _erro(id_request, CODIGO_PARAMS, MENSAGEM_INVALIDA)
     if "taskId" in mensagem:
-        return await _continuar(id_request, mensagem)
+        return await _continuar(id_request, mensagem, valores, url)
 
     # Do header à Task em TASK_STATE_WORKING, sem await. O contextId de uma mensagem nova, a
     # configuration e o metadata são ignorados.
@@ -222,8 +222,12 @@ async def _enviar(id_request: str | int, params: dict, valores: list[str], url: 
     return _sucesso(id_request, tarefa)
 
 
-async def _continuar(id_request: str | int, mensagem: dict) -> dict:
-    """Uma mensagem com taskId. As conferências não têm await: nada muda entre elas."""
+async def _continuar(id_request: str | int, mensagem: dict, valores: list[str], url: str) -> dict:
+    """Uma mensagem com taskId.
+
+    Da leitura do corpo até a resposta à pausa mudar a Task não há await. Por isso uma segunda
+    continuação que chega durante o retry encontra TASK_STATE_WORKING e não dispara outro retry.
+    """
     tarefa = tarefas.obter(mensagem["taskId"])
     if tarefa is None:
         return _erro(id_request, CODIGO_TASK_NOT_FOUND, TASK_NAO_ENCONTRADA, REASON_TASK_NOT_FOUND)
@@ -240,7 +244,11 @@ async def _continuar(id_request: str | int, mensagem: dict) -> dict:
             TASK_EM_PROCESSAMENTO,
             REASON_UNSUPPORTED_OPERATION,
         )
-    # Ramo provisório: a resposta à pausa ainda não é tratada, e a Task volta sem mudança.
+    # TASK_STATE_INPUT_REQUIRED: a resposta repete a pausa ou dispara o retry. Um header traceparent
+    # válido troca o trace da Task, e um ausente ou inválido mantém o guardado.
+    resposta = ponte.receber_resposta(tarefa, mensagem, ler_traceparent(valores))
+    if resposta is not None:
+        await ponte.retomar(url, tarefa, resposta, span_recebido(valores))
     return _sucesso(id_request, tarefa)
 
 

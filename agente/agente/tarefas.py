@@ -27,6 +27,23 @@ def novo_id(prefixo: str) -> str:
     return f"{prefixo}-{secrets.token_hex(6)}"
 
 
+@dataclass(frozen=True)
+class Pendencia:
+    """O que a pausa guarda para o retry, só na Task.
+
+    Nunca vai ao wire nem ao log, e nunca é reconstruída: o retry usa exatamente estes valores.
+    """
+
+    # Como recebido no input_required: opaco, só ecoado.
+    request_state: str | None
+    # A única chave do inputRequests.
+    chave: str
+    # As salas oferecidas, na ordem recebida.
+    alternativas: tuple[str, ...]
+    # Os argumentos do tools/call original.
+    argumentos: dict[str, str]
+
+
 @dataclass(slots=True, kw_only=True)
 class Tarefa:
     # Campos que vão ao wire, por para_wire.
@@ -36,14 +53,43 @@ class Tarefa:
     historico: list[dict] = field(default_factory=list)
     mensagem_status: dict | None = None
     artifacts: list[dict] = field(default_factory=list)
-    # Campos internos: nunca vão ao wire nem ao log.
+    # Campos internos: nunca vão ao wire nem ao log. A pendência só existe enquanto a Task espera
+    # a escolha, e cada estado terminal a descarta.
     trace: Trace
     pedido: Pedido | None = None
     versao_politica: str | None = None
+    pendencia: Pendencia | None = None
 
     def trabalhar(self) -> None:
         self._exigir(SUBMITTED)
         self.estado = WORKING
+
+    def pausar(self, pendencia: Pendencia, texto: str) -> None:
+        """Guarda a pendência, que substitui a de uma pausa anterior, e pede a escolha."""
+        self._exigir(WORKING)
+        self.pendencia = pendencia
+        self._responder(texto)
+        self.estado = INPUT_REQUIRED
+
+    def repetir_pausa(self, mensagem_usuario: dict) -> None:
+        """Resposta que não gera retry: a Task segue pausada, com a mesma pergunta e pendência."""
+        self._exigir(INPUT_REQUIRED)
+        texto = self.mensagem_status["parts"][0]["text"]
+        self.historico.append(mensagem_usuario)
+        self._responder(texto)
+
+    def retomar(self, mensagem_usuario: dict, trace: Trace | None) -> None:
+        """Uma resposta válida: volta a TASK_STATE_WORKING no mesmo passo em que confere a pausa.
+
+        A pendência fica até o desfecho do retry. Um trace vindo de header válido substitui o
+        guardado.
+        """
+        self._exigir(INPUT_REQUIRED)
+        self.estado = WORKING
+        self.historico.append(mensagem_usuario)
+        if trace is not None:
+            self.trace = trace
+        self.mensagem_status = None
 
     def concluir(self, texto: str, conteudo_artifact: str) -> None:
         self._exigir(WORKING)
@@ -55,11 +101,19 @@ class Tarefa:
             }
         ]
         self._responder(texto)
+        self.pendencia = None
         self.estado = COMPLETED
+
+    def cancelar(self, texto: str) -> None:
+        self._exigir(WORKING)
+        self._responder(texto)
+        self.pendencia = None
+        self.estado = CANCELED
 
     def falhar(self, texto: str) -> None:
         self._exigir(WORKING)
         self._responder(texto)
+        self.pendencia = None
         self.estado = FAILED
 
     def _exigir(self, origem: str) -> None:

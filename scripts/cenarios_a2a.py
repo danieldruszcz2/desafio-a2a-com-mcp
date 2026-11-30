@@ -6,6 +6,8 @@ Uso:
     python3 scripts/cenarios_a2a.py [--agente URL] enviar <texto> [--task ID] [--context ID] [--traceparent TP]
     python3 scripts/cenarios_a2a.py [--agente URL] consultar <task>
     python3 scripts/cenarios_a2a.py [--agente URL] bruto <corpo> [--header NOME:VALOR ...]
+    python3 scripts/cenarios_a2a.py [--agente URL] concorrer <task> <texto>
+    python3 scripts/cenarios_a2a.py [--agente URL] [--mcp URL] replay
     uv run --project agente python scripts/cenarios_a2a.py [--mcp URL] \\
         ciclo-mcp <sala> <hh:mm> <hh:mm> <resp> [--traceparent TP]
 
@@ -18,7 +20,13 @@ Um horário hh:mm vira 2026-11-03Thh:mm:00-03:00, como em scripts/cenarios.py.
 O card compara o Agent Card, campo a campo, com o exemplo de wire 07. O pedir e o enviar mandam um
 SendMessage, e o consultar um GetTask, como o validador: messageId novo, role ROLE_USER e um id de
 JSON-RPC novo por request. O bruto manda o corpo exatamente como foi dado. Todos imprimem o status
-HTTP e o corpo e, quando a resposta traz uma Task, um resumo dela.
+HTTP e o corpo e, quando a resposta traz uma Task, um resumo dela. O concorrer dispara ao mesmo
+tempo duas continuações com o mesmo taskId e o mesmo texto.
+
+O replay roda a sequência do contrato contra os dois processos recém-iniciados: os exemplos 02, 03
+e 04 direto ao servidor MCP, com a chave e o requestState reais, e depois os exemplos 08, 09 e 10 ao
+agente, com o id da Task devolvida. Cada resposta é comparada campo a campo com o exemplo, depois de
+trocar os ids gerados (task-, ctx-, msg- e art-) por rótulos numerados na ordem em que aparecem.
 
 O ciclo-mcp faz o ciclo de pausa e retry direto no servidor MCP, com o cliente MCP do agente e sem o
 agente no ar. Numa sessão, faz a descoberta e a chamada. Na pausa, lê a resposta da entrada padrão
@@ -28,15 +36,27 @@ pacote do agente e por isso roda com o ambiente dele. O requestState nunca é im
 
 import argparse
 import asyncio
+import copy
 import importlib
 import json
+import re
 import secrets
 import sys
+import threading
 import urllib.error
 import urllib.request
 from pathlib import Path
 
-from cenarios import divergencias, exemplo, horario, post, relatar
+from cenarios import (
+    com_estado,
+    comparar_inteiro,
+    divergencias,
+    exemplo,
+    horario,
+    pausa_de,
+    post,
+    relatar,
+)
 
 AGENTE_PADRAO = "http://127.0.0.1:7300"
 MCP_PADRAO = "http://127.0.0.1:7301/mcp"
@@ -47,6 +67,7 @@ DIR_REPO = Path(__file__).resolve().parents[1]
 DIR_AGENTE = DIR_REPO / "agente"
 MODULOS_DO_AGENTE = ("mcp.types", "agente.cliente_mcp", "agente.mensagens", "agente.pedido", "agente.trace")
 PERGUNTA = "resposta (escolha=<sala> ou escolha=recusar): "
+ID_GERADO = re.compile(r"^(task|ctx|msg|art)-[0-9a-f]{12}$")
 
 
 def texto_pedido(sala: str, inicio: str, fim: str, responsavel: str) -> str:
@@ -120,11 +141,17 @@ def _mensagem(texto: str, task: str | None = None, context: str | None = None) -
     return mensagem
 
 
-def _rpc(args, metodo: str, params: dict, traceparent: str | None = None) -> int:
+def _requisicao(metodo: str, params: dict, traceparent: str | None = None) -> tuple[dict, dict]:
+    """O corpo JSON-RPC, com um id novo, e os headers de um request ao agente."""
     cabecalhos = {"Content-Type": "application/json"}
     if traceparent is not None:
         cabecalhos["traceparent"] = traceparent
     corpo = {"jsonrpc": "2.0", "id": secrets.token_hex(6), "method": metodo, "params": params}
+    return corpo, cabecalhos
+
+
+def _rpc(args, metodo: str, params: dict, traceparent: str | None = None) -> int:
+    corpo, cabecalhos = _requisicao(metodo, params, traceparent)
     status, resposta = post(args.agente.rstrip("/") + CAMINHO_A2A, corpo, cabecalhos)
     _mostrar(status, resposta)
     return 0 if status == 200 else 1
@@ -155,6 +182,136 @@ def cmd_bruto(args) -> int:
     status, texto = _requisitar("POST", url, args.corpo.encode("utf-8"), cabecalhos)
     _mostrar(status, _json_ou_texto(texto))
     return 0 if status == 200 else 1
+
+
+def cmd_concorrer(args) -> int:
+    """Duas continuações iguais, soltas juntas por uma barreira, cada uma na sua conexão."""
+    url = args.agente.rstrip("/") + CAMINHO_A2A
+    barreira = threading.Barrier(2)
+    respostas: list[tuple[int, dict] | None] = [None, None]
+
+    def disparar(indice: int) -> None:
+        corpo, cabecalhos = _requisicao("SendMessage", {"message": _mensagem(args.texto, args.task)})
+        barreira.wait()
+        respostas[indice] = post(url, corpo, cabecalhos)
+
+    linhas = [threading.Thread(target=disparar, args=(indice,)) for indice in range(2)]
+    for linha in linhas:
+        linha.start()
+    for linha in linhas:
+        linha.join()
+    codigo = 0
+    for indice, resposta in enumerate(respostas, start=1):
+        print(f"--- resposta {indice}")
+        if resposta is None:
+            print(f"sem resposta de {url}")
+            codigo = 1
+            continue
+        _mostrar(*resposta)
+        if resposta[0] != 200:
+            codigo = 1
+    return codigo
+
+
+# --- replay --------------------------------------------------------------------------------
+
+class Rotulos:
+    """Troca cada id gerado por um rótulo do prefixo, numerado na ordem em que aparece.
+
+    As chaves são percorridas em ordem alfabética. O mesmo id recebe sempre o mesmo rótulo, então
+    um id que muda de lugar entre os dois lados aparece como divergência.
+    """
+
+    def __init__(self) -> None:
+        self._rotulos: dict[str, str] = {}
+        self._contagem: dict[str, int] = {}
+
+    def __call__(self, valor):
+        if isinstance(valor, dict):
+            return {chave: self(valor[chave]) for chave in sorted(valor)}
+        if isinstance(valor, list):
+            return [self(item) for item in valor]
+        if isinstance(valor, str) and ID_GERADO.match(valor):
+            if valor not in self._rotulos:
+                prefixo = valor.split("-", 1)[0]
+                self._contagem[prefixo] = self._contagem.get(prefixo, 0) + 1
+                self._rotulos[valor] = f"<{prefixo}-{self._contagem[prefixo]}>"
+            return self._rotulos[valor]
+        return valor
+
+
+def _replay_mcp(url: str) -> bool:
+    """Os exemplos 02, 03 e 04 direto ao servidor MCP, como no replay de scripts/cenarios.py."""
+    nome, w02 = exemplo("02")
+    status, corpo = post(url, w02["request"]["body"], w02["request"]["headers"])
+    ok = relatar(nome, comparar_inteiro(w02, status, corpo))
+
+    # O requestState muda a cada execução, e a chave depende do servidor: os dois vêm da resposta.
+    nome, w03 = exemplo("03")
+    status, corpo = post(url, w03["request"]["body"], w03["request"]["headers"])
+    achada = pausa_de(corpo)
+    if achada is None:
+        relatar(nome, comparar_inteiro(w03, status, corpo))
+        print("  sem pausa: o exemplo 04 nao pode rodar")
+        return False
+    chave, estado = achada
+    esperado = copy.deepcopy(w03)
+    resultado = esperado["response"]["body"]["result"]
+    (pergunta,) = resultado["inputRequests"].values()
+    resultado["inputRequests"] = {chave: pergunta}
+    resultado["requestState"] = estado
+    ok &= relatar(f"{nome} (sem requestState, chave {chave})", comparar_inteiro(esperado, status, corpo))
+
+    nome, w04 = exemplo("04")
+    corpo_retry = com_estado(w04["request"]["body"], chave, estado)
+    status, corpo = post(url, corpo_retry, w04["request"]["headers"])
+    ok &= relatar(f"{nome} (chave e requestState do 03)", comparar_inteiro(w04, status, corpo))
+    return ok
+
+
+def _passo_a2a(url: str, nome: str, dados: dict, corpo: dict,
+               rotulos: tuple[Rotulos, Rotulos]) -> tuple[bool, dict]:
+    """Envia um exemplo ao agente e compara a resposta, com os ids gerados trocados por rótulos."""
+    rotular_esperado, rotular_recebido = rotulos
+    status, recebido = post(url, corpo, dados["request"]["headers"])
+    esperado = {"response": {"httpStatus": dados["response"]["httpStatus"],
+                             "body": rotular_esperado(dados["response"]["body"])}}
+    diffs = comparar_inteiro(esperado, status, rotular_recebido(recebido))
+    igual = relatar(f"{nome} (ids gerados como rotulos)", diffs)
+    tarefa = (recebido.get("result") or {}).get("task") or {}
+    status_tarefa = tarefa.get("status") or {}
+    print(f"  {status_tarefa.get('state')}: {_textos(status_tarefa.get('message'))}")
+    return igual, recebido
+
+
+def _replay_a2a(url: str) -> bool:
+    """Os exemplos 08, 09 e 10 ao agente, com o id da Task que o 08 devolveu."""
+    # Um rotulador por lado, o mesmo nos três passos: o id da Task do 08 precisa ser o do 09 e o
+    # do 10.
+    rotulos = (Rotulos(), Rotulos())
+    nome, w08 = exemplo("08")
+    ok, recebido = _passo_a2a(url, nome, w08, w08["request"]["body"], rotulos)
+    id_tarefa = ((recebido.get("result") or {}).get("task") or {}).get("id")
+    if not isinstance(id_tarefa, str):
+        print("  sem Task na resposta: os exemplos 09 e 10 nao podem rodar")
+        return False
+
+    nome, w09 = exemplo("09")
+    corpo = copy.deepcopy(w09["request"]["body"])
+    corpo["params"]["id"] = id_tarefa
+    ok &= _passo_a2a(url, nome, w09, corpo, rotulos)[0]
+
+    nome, w10 = exemplo("10")
+    corpo = copy.deepcopy(w10["request"]["body"])
+    corpo["params"]["message"]["taskId"] = id_tarefa
+    ok &= _passo_a2a(url, nome, w10, corpo, rotulos)[0]
+    return ok
+
+
+def cmd_replay(args) -> int:
+    ok = _replay_mcp(args.mcp)
+    ok &= _replay_a2a(args.agente.rstrip("/") + CAMINHO_A2A)
+    return 0 if ok else 1
 
 
 # --- ciclo-mcp -----------------------------------------------------------------------------
@@ -319,6 +476,14 @@ def main() -> int:
     p.add_argument("--header", action="append", default=[], metavar="NOME:VALOR",
                    help="header extra; pode repetir")
     p.set_defaults(func=cmd_bruto)
+
+    p = sub.add_parser("concorrer", help="duas continuacoes com o mesmo taskId, ao mesmo tempo")
+    p.add_argument("task")
+    p.add_argument("texto")
+    p.set_defaults(func=cmd_concorrer)
+
+    p = sub.add_parser("replay", help="exemplos 02 a 04 no servidor MCP e 08 a 10 no agente")
+    p.set_defaults(func=cmd_replay)
 
     p = sub.add_parser("ciclo-mcp", help="pausa e retry direto no servidor MCP, com o cliente MCP do agente")
     p.add_argument("sala")

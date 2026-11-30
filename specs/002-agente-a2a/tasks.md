@@ -508,7 +508,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
 
 **Independent Test**: pedir `sala-garagem` das 14:00 às 15:00 e conferir a pausa. Depois, mandar uma escolha fora da lista e um texto fora do formato, e então uma escolha válida, e conferir a Task concluída, o artifact e o par de `tools/call` no `servidor.log`.
 
-- [ ] T030 [US4] Em `agente/agente/tarefas.py`, acrescentar a pendência e as transições da pausa (data-model):
+- [X] T030 [US4] Em `agente/agente/tarefas.py`, acrescentar a pendência e as transições da pausa (data-model):
   - `Pendencia`, como `dataclass(frozen=True)`, com quatro campos. Ela nunca vai ao wire nem ao log, e nunca é reconstruída:
     - `request_state: str | None`: como recebido, opaco;
     - `chave: str`: a única chave do `inputRequests`;
@@ -519,7 +519,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
   - `repetir_pausa(mensagem_usuario)`: só em `INPUT_REQUIRED`, sem mudar de estado. Acrescenta a mensagem do usuário como chegou e uma mensagem nova do agente, com o texto da mensagem de status corrente, byte a byte. A mensagem nova passa a ser a de status, e a pendência não muda (FR-034);
   - `retomar(mensagem_usuario, trace: Trace | None)`: confere `INPUT_REQUIRED` e passa a `WORKING` no mesmo passo. Também acrescenta a mensagem do usuário, troca o trace quando `trace` não é `None` (FR-040) e zera `mensagem_status` (FR-012). A pendência fica até o desfecho do retry;
   - `concluir` e `falhar` passam a descartar a pendência (FR-037).
-- [ ] T031 [US4] Em `agente/agente/ponte.py`, criar `pausar(tarefa, pendencia)`, o ponto em que o `input_required` vira `TASK_STATE_INPUT_REQUIRED`, e substituir o ramo provisório de T023. Depende de T030.
+- [X] T031 [US4] Em `agente/agente/ponte.py`, criar `pausar(tarefa, pendencia)`, o ponto em que o `input_required` vira `TASK_STATE_INPUT_REQUIRED`, e substituir o ramo provisório de T023. Depende de T030.
   - `Pausada(pendencia)` entra entre os desfechos, e `_traduzir` passa a receber os argumentos do `tools/call`.
   - Em `_traduzir`, um `InputRequiredResult` dá `Pausada(Pendencia(request_state, chave, alternativas, argumentos))` quando tem exatamente uma entrada em `inputRequests`, com:
     - `method` `elicitation/create`;
@@ -531,7 +531,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
   - `_aplicar` leva `Pausada` a `pausar`.
 
   Nada responde à elicitation sem passar pelo cliente A2A: o turno termina, a sessão fecha, e a pendência vive só na Task (princípio XIII).
-- [ ] T032 [US4] Em `agente/agente/ponte.py`, criar a continuação com a escolha aceita. Depende de T031.
+- [X] T032 [US4] Em `agente/agente/ponte.py`, criar a continuação com a escolha aceita. Depende de T031.
   - `receber_resposta(tarefa, mensagem, trace: Trace | None) -> Escolha | Recusa | None` é **síncrona**, porque é a parte da continuação que precisa rodar sem `await` (research A7):
     - interpreta a resposta com `texto_unico` e `ler_resposta`;
     - se a resposta estiver fora do formato, ou for uma `Escolha` cujo valor não está em `tarefa.pendencia.alternativas`, chama `tarefa.repetir_pausa(mensagem)` e devolve `None`, sem request MCP. A comparação é exata, com diferença de caixa;
@@ -542,12 +542,12 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
     - passa o resultado por `_traduzir` e `_aplicar`, pela mesma fronteira de T023. `Concluida` leva a sala escolhida ao artifact, e um novo `input_required` pausa a Task de novo, com a pendência nova (FR-037).
 
   A recusa entra em T036.
-- [ ] T033 [US4] Em `agente/agente/a2a.py`, acrescentar a conferência 12 ao `SendMessage` com `taskId`. Depende de T024 e T032.
+- [X] T033 [US4] Em `agente/agente/a2a.py`, acrescentar a conferência 12 ao `SendMessage` com `taskId`. Depende de T024 e T032.
   - Com a Task em `TASK_STATE_INPUT_REQUIRED`, o handler chama `resposta = ponte.receber_resposta(tarefa, message, ler_traceparent(valores))`.
   - Se a resposta não for `None`, chama `await ponte.retomar(url, tarefa, resposta, span_recebido(valores))`.
   - Responde `result.task` com `para_wire`, depois que a Task chega a `TASK_STATE_INPUT_REQUIRED` ou a um estado terminal.
   - Não há nenhum `await` entre a leitura do corpo, as conferências 8 a 11 e a chamada de `receber_resposta`.
-- [ ] T034 [P] [US4] Em `scripts/cenarios_a2a.py`, criar os subcomandos `replay` e `concorrer`.
+- [X] T034 [P] [US4] Em `scripts/cenarios_a2a.py`, criar os subcomandos `replay` e `concorrer`.
   - `replay` roda a sequência do SC-003 contra os dois processos recém-iniciados:
     1. Envia ao `--mcp` o `request.body` com os `request.headers` dos exemplos 02, 03 e 04, como faz o replay de `scripts/cenarios.py`, reaproveitando `exemplo`, `post`, `pausa_de`, `com_estado`, `comparar_inteiro` e `relatar` de lá:
        - o 02 é comparado inteiro;
@@ -566,8 +566,8 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
 
 **Independent Test**: pausar uma Task, responder `escolha=recusar`, conferir o estado cancelado e confirmar, com um pedido seguinte, que nada foi reservado.
 
-- [ ] T035 [US5] Em `agente/agente/tarefas.py`, criar `cancelar(texto)`: de `WORKING` para `CANCELED`, com a mensagem, sem artifact e descartando a pendência.
-- [ ] T036 [US5] Em `agente/agente/ponte.py`, completar a recusa. Depende de T032 e T035.
+- [X] T035 [US5] Em `agente/agente/tarefas.py`, criar `cancelar(texto)`: de `WORKING` para `CANCELED`, com a mensagem, sem artifact e descartando a pendência.
+- [X] T036 [US5] Em `agente/agente/ponte.py`, completar a recusa. Depende de T032 e T035.
   - Em `retomar`, uma `Recusa` manda `input_responses={pendencia.chave: types.ElicitResult(action="decline")}`, que sai sem `content` (research A3). O id é novo, e o requestState e os argumentos são os mesmos.
   - `Recusada()` entra entre os desfechos, e `_traduzir` passa a saber se o turno é o retry de uma recusa. Um `CallToolResult` sem erro, com `structuredContent.reservado` igual a `false`, dá `Recusada` só nesse caso. Depois de um `accept`, ou na abertura, ele continua dando `Falhou(RESPOSTA_INESPERADA)` (FR-030 e FR-036).
   - `_aplicar` leva `Recusada` a `tarefa.cancelar(RESERVA_RECUSADA)`.
@@ -580,7 +580,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
 
 **Independent Test**: levar uma Task a cada estado terminal, mandar uma mensagem a cada uma, conferir o erro e confirmar por `GetTask` que nenhuma mudou. Depois, mandar duas continuações ao mesmo tempo para uma Task pausada.
 
-- [ ] T037 [US6] Revisar, em `agente/agente/a2a.py`, `agente/agente/ponte.py` e `agente/agente/tarefas.py`, que o estado terminal é definitivo agora que existem pausas e retries:
+- [X] T037 [US6] Revisar, em `agente/agente/a2a.py`, `agente/agente/ponte.py` e `agente/agente/tarefas.py`, que o estado terminal é definitivo agora que existem pausas e retries:
   - uma Task em `TASK_STATE_COMPLETED`, `TASK_STATE_CANCELED` ou `TASK_STATE_FAILED` nunca chega à ponte, porque a conferência 10 de T024 responde antes;
   - uma continuação que chega durante o retry encontra `TASK_STATE_WORKING` e recebe `TASK_EM_PROCESSAMENTO`, sem um segundo retry com o mesmo requestState. Isso vale porque conferir e mudar o estado acontecem sem `await` (T032 e T033);
   - um `GetTask` durante o retry devolve `TASK_STATE_WORKING` sem `message` (FR-012);
@@ -595,7 +595,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
 
 **Independent Test**: enviar pedidos e continuações com e sem o header, e conferir no `servidor.log` o trace-id e os spans de cada request.
 
-- [ ] T038 [US7] Revisar o trace de ponta a ponta em `agente/agente/a2a.py`, `agente/agente/tarefas.py` e `agente/agente/ponte.py`, pelas FR-040 e FR-041 e pela research A8:
+- [X] T038 [US7] Revisar o trace de ponta a ponta em `agente/agente/a2a.py`, `agente/agente/tarefas.py` e `agente/agente/ponte.py`, pelas FR-040 e FR-041 e pela research A8:
   - numa Task nova, o trace é o do header válido, ou um trace novo (T021);
   - numa continuação, um header válido substitui o trace guardado, e um header ausente, malformado ou repetido mantém o guardado (T030 e T033);
   - o span proibido é sempre o do header do `SendMessage` corrente, e cada request MCP tem um span novo;
@@ -603,7 +603,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
 
 ### Fechamento da fatia A3
 
-- [ ] T039 [US7] Revisar a origem do código da fatia, em `agente/agente/tarefas.py`, `agente/agente/ponte.py`, `agente/agente/a2a.py` e `scripts/cenarios_a2a.py`, com a mesma regra de T013:
+- [X] T039 [US7] Revisar a origem do código da fatia, em `agente/agente/tarefas.py`, `agente/agente/ponte.py`, `agente/agente/a2a.py` e `scripts/cenarios_a2a.py`, com a mesma regra de T013:
 
   | Ponto | Plan (deve estar no código) | Spike (não pode aparecer) |
   |-------|-----------------------------|---------------------------|
@@ -611,7 +611,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
   | atomicidade | `receber_resposta` síncrona, chamada sem `await` desde as conferências | `app_concorrencia(atomico)` e a variante com `await` |
   | retry | `chamar` com a pendência da Task | chamadas montadas à mão e `ADAPTADOR_CALL` |
   | trace | `traceparent(tarefa.trace, span)` | `tp()` do spike |
-- [ ] T040 [US4] Checkpoint A3, o validador e as conferências do stderr (SC-001, SC-004 a SC-007 e Q14), contra os dois processos recém-iniciados:
+- [X] T040 [US4] Checkpoint A3, o validador e as conferências do stderr (SC-001, SC-004 a SC-007 e Q14), contra os dois processos recém-iniciados:
   - o validador mostra `PASS 01` a `PASS 36` e `resumo: 36 passaram, 0 falharam, de 36 verificacoes`, e sai com código 0;
   - `grep <trace-id impresso> servidor.log` acha as linhas dos requests das verificações 24, 27 e 30;
   - o trecho do agente são as últimas 28 linhas `mcp method=`, depois das 20 verificações diretas. Pela sequência do validador:
@@ -624,7 +624,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
   - `grep -c "v1\." servidor.log` e `grep -c "v1\." agente.log` dão 0, e o `agente.log` não tem `FALHA_INTERNA`.
 
   Se uma contagem divergir, a diferença é investigada contra a sequência de `validador/validar.py` antes de aceitar o checkpoint.
-- [ ] T041 [US4] Checkpoint A3, o replay do contrato (SC-003 e Q13). Com os dois processos recém-iniciados, `python3 scripts/cenarios_a2a.py --agente http://127.0.0.1:<pa> --mcp http://127.0.0.1:<pm>/mcp replay` dá:
+- [X] T041 [US4] Checkpoint A3, o replay do contrato (SC-003 e Q13). Com os dois processos recém-iniciados, `python3 scripts/cenarios_a2a.py --agente http://127.0.0.1:<pa> --mcp http://127.0.0.1:<pm>/mcp replay` dá:
   - `igual` no 02 e no 04;
   - `igual` no 03, salvo o requestState e a chave;
   - `igual` no 08, com `alternativas: sala-mirante`;
@@ -632,7 +632,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
   - `igual` no 10, com `Reserva res-0005 confirmada na sala-mirante.` e o artifact do exemplo.
 
   As únicas variações aceitas são os ids `task-`, `ctx-`, `msg-` e `art-`, e o código de saída é 0.
-- [ ] T042 [US4] Checkpoint A3, complemento da pausa (Q6 e Q7). Cada grupo parte dos dois processos recém-iniciados.
+- [X] T042 [US4] Checkpoint A3, complemento da pausa (Q6 e Q7). Cada grupo parte dos dois processos recém-iniciados.
   1. Q6 (US4, cenários 1 a 5 e 9, e os casos de borda da resposta à pausa):
      - `pedir sala-garagem 14:00 15:00 Marty` dá `TASK_STATE_INPUT_REQUIRED`, com a mensagem exata `alternativas: sala-fusca, sala-mirante`, `artifacts` vazio e duas mensagens no histórico;
      - `consultar <task>` devolve a mesma Task pausada (cenário 2);
@@ -648,12 +648,12 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
      - `pedir sala-fusca 16:00 17:00 Lorraine` e `pedir sala-garagem 14:00 15:00 George` pausam ao mesmo tempo. Com `escolha=sala-mirante` para cada uma, as duas terminam em `TASK_STATE_COMPLETED`, com ids de reserva diferentes, cada uma no intervalo do próprio pedido (cenário 6);
      - com processos novos, `pedir sala-garagem 14:00 15:00 Marty` duas vezes, sem responder, dá exatamente a mesma linha de alternativas nas duas Tasks (cenário 7 e SC-008);
      - `escolha=sala-fusca` conclui a primeira. Na segunda, a mesma escolha termina em `TASK_STATE_FAILED` com `Sala escolhida indisponivel no intervalo`, e um `consultar` mostra o mesmo estado e o mesmo texto (cenário 8).
-- [ ] T043 [US5] Checkpoint A3, a recusa (Q8), com os dois processos recém-iniciados:
+- [X] T043 [US5] Checkpoint A3, a recusa (Q8), com os dois processos recém-iniciados:
   - `pedir sala-garagem 14:30 15:30 Biff` pausa;
   - `enviar escolha=recusar --task <task>` dá `TASK_STATE_CANCELED`, com `Reserva recusada: nenhuma sala foi reservada.` e sem artifact. No `servidor.log`, o segundo `tools/call` dessa Task tem `retry=sim` (cenário 1);
   - `consultar <task>` devolve `TASK_STATE_CANCELED` com a mesma mensagem (cenário 3);
   - `pedir sala-fusca 14:30 15:30 Biff` conclui, o que mostra que a recusa não reservou nada (cenário 2).
-- [ ] T044 [US6] Checkpoint A3, o estado terminal e a concorrência (Q9 e Q12), com os dois processos recém-iniciados:
+- [X] T044 [US6] Checkpoint A3, o estado terminal e a concorrência (Q9 e Q12), com os dois processos recém-iniciados:
   - Monte uma Task em cada estado terminal:
     - `pedir sala-porao 09:00 10:00 Doc`, que conclui;
     - `pedir sala-garagem 14:00 15:00 Marty` seguido de `escolha=recusar`, que cancela;
@@ -664,7 +664,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
     - `enviar <escolha válida> --task <pausada> --context ctx-000000000000` dá `-32602` `CONTEXTO_DIVERGENTE`, e a Task continua pausada;
     - a mesma escolha com `--context <contextId da Task>` segue para o retry e conclui (A2A §3.4.3).
   - Para outra Task pausada, `concorrer <task> <escolha válida>` dá uma resposta `TASK_STATE_COMPLETED` e outra `-32004` `TASK_EM_PROCESSAMENTO`. No `servidor.log`, essa Task tem um único `tools/call` com `retry=sim` (research A7).
-- [ ] T045 [US7] Checkpoint A3, o trace (Q10), com os dois processos recém-iniciados. Os valores são `T=4bf92f3577b34da6a3ce929d0e0e4736`, `S=00f067aa0ba902b7`, `T2=0af7651916cd43dd8448eb211c80319c` e `S2=b7ad6b7169203331`. Os pedidos em conflito são escolhidos para ainda terem alternativas no estado corrente:
+- [X] T045 [US7] Checkpoint A3, o trace (Q10), com os dois processos recém-iniciados. Os valores são `T=4bf92f3577b34da6a3ce929d0e0e4736`, `S=00f067aa0ba902b7`, `T2=0af7651916cd43dd8448eb211c80319c` e `S2=b7ad6b7169203331`. Os pedidos em conflito são escolhidos para ainda terem alternativas no estado corrente:
 
   | Passo | Esperado no `servidor.log` |
   |-------|----------------------------|
@@ -677,7 +677,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
   | duas Tasks pausadas, uma aberta com `$T` e a outra com `$T2`, e as duas continuações sem header | cada retry com o trace da própria Task |
 
   O trace-id que o validador imprime também aparece no `servidor.log`, como já conferido em T040.
-- [ ] T046 [US7] Higiene e preparação do commit manual da fatia A3, com os mesmos itens de T016:
+- [X] T046 [US7] Higiene e preparação do commit manual da fatia A3, com os mesmos itens de T016:
   - os arquivos são `agente/agente/tarefas.py`, `agente/agente/ponte.py`, `agente/agente/a2a.py` e `scripts/cenarios_a2a.py`;
   - o staging é `git add agente/ scripts/`;
   - a mensagem sugerida é, por exemplo, `feat: Change - A3: ponte do input_required para TASK_STATE_INPUT_REQUIRED, continuacao, recusa e trace na continuacao`;
