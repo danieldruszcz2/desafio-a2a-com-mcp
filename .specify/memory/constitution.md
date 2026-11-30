@@ -1,6 +1,8 @@
 <!--
 Sync Impact Report
-- Versão: 1.1.0 → 2.0.0 (MAJOR: princípio XI redefinido)
+- Versão: 2.0.0 → 2.0.1 (PATCH: o princípio XI deixa explícito que o código dos SDKs nas
+  versões travadas e especificações publicadas também são fontes citáveis)
+- 2.0.0 (MAJOR: princípio XI redefinido)
 - Princípio modificado: XI, que passa de "Higiene do repositório" para "Rastreabilidade e
   higiene do repositório". Os artefatos de especificação passam a ser versionados e citam só
   fontes versionadas.
@@ -87,10 +89,11 @@ contornada reescrevendo o protocolo à mão.
 ### XI. Rastreabilidade e higiene do repositório
 
 `specs/` e `.specify/` documentam o processo (especificação, clarificações, pesquisa, plano e
-tarefas) e são versionados junto com o código. Os artefatos citam apenas fontes versionadas:
-`exemplos/wire/`, `validador/`, `dados/` e o enunciado do desafio, que é o README original do
-starter (commit `263f17e`). Notas de trabalho e configuração local do agente não são versionadas
-nem citadas. A rastreabilidade entre requisito, tarefa e código fica nas specs: código,
+tarefas) e são versionados junto com o código. Os artefatos citam apenas fontes versionadas
+(`exemplos/wire/`, `validador/`, `dados/` e o enunciado do desafio, que é o README original do
+starter, commit `263f17e`) ou públicas e reproduzíveis (o código dos SDKs nas versões travadas
+nos `uv.lock` e especificações publicadas). Notas de trabalho e configuração local do agente não
+são versionadas nem citadas. A rastreabilidade entre requisito, tarefa e código fica nas specs: código,
 comentários e docstrings não carregam ids de requisito ou de tarefa e descrevem as decisões com
 palavras próprias.
 
@@ -150,4 +153,4 @@ semântico: MAJOR quando um princípio é removido ou redefinido de forma incomp
 quando um princípio ou seção é adicionado ou ampliado, e PATCH para esclarecimento de
 redação. Toda emenda atualiza a data de última emenda.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 2.0.1 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-29

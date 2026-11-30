@@ -1,0 +1,164 @@
+# spike_cliente.py (agente/.venv/Scripts/python.exe -I specs/002-agente-a2a/spike/spike_cliente.py .)
+[A1 caps com callback (ClientSession)] {"elicitation": {"form": {}, "url": {}}}
+[A1 caps sem callback] {}
+[A1 conflito sem capability] {"code": -32021, "message": "Client did not declare the form elicitation capability required by resolver 'servidor_mcp.servidor:escolha_de_sala'", "data": {"requiredCapabilities": {"elicitation": {"form": {}}}}}
+[A1 caps via meta do chamador] {}
+[srv] mcp method=tools/list id=1 alvo=- traceparent=00-6d20acb037d83d3e7b8c1db8fd1d95ef-06b79b018f98633c-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{},"url":{}}}}
+[srv] mcp method=tools/list id=1 alvo=- traceparent=00-fb3977e1a27e17d779f71ad709cfdf50-415f23e291ea7fd3-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{}}
+[srv] mcp method=tools/call id=2 alvo=reservar_sala traceparent=00-29ab08feafbb0ad0f64bd3e41778971b-77c77354ebd02c4c-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{}}
+[srv] mcp method=tools/list id=3 alvo=- traceparent=ausente retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{}}
+[A1 caps SessaoForm] {"elicitation": {"form": {}}}
+[A1 _meta SessaoForm igual ao W01 (sem traceparent)] true
+[A1 sem allow_input_required] RuntimeError: Server returned InputRequiredResult; pass allow_input_required=True to receive it and retry call_tool(..., input_responses=..., request_state=result.request_state).
+[A1 cru tipo] InputRequiredResult
+[A1 cru chave] servidor_mcp.servidor:escolha_de_sala
+[A1 cru metodo e modo] ["elicitation/create", "form"]
+[A1 cru enum] ["sala-fusca", "sala-mirante"]
+[A1 cru requestState prefixo] v1.
+[A1 callback chamado] 0
+[srv] mcp method=tools/list id=1 alvo=- traceparent=00-5507a866d0451a05895532cb91e6ab3e-385d29651d5976cc-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=2 alvo=reservar_sala traceparent=00-c1d7064253ab18b2d0324dea19ddc774-7815a3dba4232f78-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=3 alvo=reservar_sala traceparent=00-62f84c150e3aaf068debe1c26cb36f50-19d9c34059a1b041-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[A1 armadilha Client.call_tool] {"callback": 1, "resultado": {"reserva": "res-0003", "reservado": true, "sala": "sala-mirante", "inicio": "2026-11-03T16:00:00-03:00", "fim": "2026-11-03T17:00:00-03:00", "responsavel": "Lorraine", "politica": "2026-11-01", "motivo": null}}
+[srv] mcp method=tools/call id=1 alvo=reservar_sala traceparent=ausente retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{},"url":{}}}}
+[srv] mcp method=tools/call id=2 alvo=reservar_sala traceparent=ausente retry=sim
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{},"url":{}}}}
+[srv] mcp method=tools/list id=3 alvo=- traceparent=ausente retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{},"url":{}}}}
+[A2 wire tools/list id=1] {"headers": {"mcp-protocol-version": "2026-07-28", "mcp-method": "tools/list", "accept": "application/json, text/event-stream", "content-type": "application/json"}, "_meta": {"traceparent": "00-9e458d881167bb2d5e634fd506d50bd1-7110c7c9b7f9329b-01", "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "agente-central-de-salas", "version": "1.0.0"}, "io.modelcontextprotocol/clientCapabilities": {"elicitation": {"form": {}}}}}
+[A2 wire resources/read id=2] {"headers": {"mcp-protocol-version": "2026-07-28", "mcp-method": "resources/read", "mcp-name": "politica://uso", "accept": "application/json, text/event-stream", "content-type": "application/json"}, "_meta": {"traceparent": "00-9e458d881167bb2d5e634fd506d50bd1-008e44b0b3442fe0-01", "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "agente-central-de-salas", "version": "1.0.0"}, "io.modelcontextprotocol/clientCapabilities": {"elicitation": {"form": {}}}}}
+[A2 wire tools/call id=3] {"headers": {"mcp-protocol-version": "2026-07-28", "mcp-method": "tools/call", "mcp-name": "reservar_sala", "accept": "application/json, text/event-stream", "content-type": "application/json"}, "_meta": {"traceparent": "00-9e458d881167bb2d5e634fd506d50bd1-bc10962a86dda063-01", "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "agente-central-de-salas", "version": "1.0.0"}, "io.modelcontextprotocol/clientCapabilities": {"elicitation": {"form": {}}}}}
+[A2 wire tools/call id=4] {"headers": {"mcp-protocol-version": "2026-07-28", "mcp-method": "tools/call", "mcp-name": "reservar_sala", "accept": "application/json, text/event-stream", "content-type": "application/json"}, "_meta": {"traceparent": "00-9e458d881167bb2d5e634fd506d50bd1-629e768f00895a8a-01", "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "agente-central-de-salas", "version": "1.0.0"}, "io.modelcontextprotocol/clientCapabilities": {"elicitation": {"form": {}}}}}
+[A3 retry inputResponses] {"servidor_mcp.servidor:escolha_de_sala": {"action": "accept", "content": {"sala": "sala-fusca"}}}
+[A3 retry requestState identico] true
+[A3 retry arguments identicos] true
+[A3 retry resultado] {"tipo": "CallToolResult", "isError": false, "structured": {"reserva": "res-0004", "reservado": true, "sala": "sala-fusca", "inicio": "2026-11-03T14:00:00-03:00", "fim": "2026-11-03T15:00:00-03:00", "responsavel": "George", "politica": "2026-11-01", "motivo": null}}
+[A2 ids da sequencia] [1, 2, 3, 4]
+[A2 trace-id unico e spans distintos] true
+[srv] mcp method=tools/list id=1 alvo=- traceparent=00-9e458d881167bb2d5e634fd506d50bd1-7110c7c9b7f9329b-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=resources/read id=2 alvo=politica://uso traceparent=00-9e458d881167bb2d5e634fd506d50bd1-008e44b0b3442fe0-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=resources/read mcp-name=politica://uso meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=3 alvo=reservar_sala traceparent=00-9e458d881167bb2d5e634fd506d50bd1-bc10962a86dda063-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=4 alvo=reservar_sala traceparent=00-9e458d881167bb2d5e634fd506d50bd1-629e768f00895a8a-01 retry=sim
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[A3 decline inputResponses no wire] {"servidor_mcp.servidor:escolha_de_sala": {"action": "decline"}}
+[A3 decline resultado] {"isError": false, "structured": {"reserva": null, "reservado": false, "sala": null, "inicio": null, "fim": null, "responsavel": null, "politica": null, "motivo": "recusado"}}
+[A3 erro JSON-RPC (adulterado)] mcp.shared.exceptions.MCPError code=-32602: Invalid or expired requestState
+[A3 isError] {"tipo": "CallToolResult", "isError": true, "texto": "Sala inexistente: sala-delorean"}
+[srv] mcp method=tools/call id=1 alvo=reservar_sala traceparent=00-49b08a6c3daafd277291eb96705418be-9e38bbbd1b1f99bd-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=2 alvo=reservar_sala traceparent=00-aa58dd0b31270bac25d87f94643501e5-01d0ba15ac04bf61-01 retry=sim
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/list id=3 alvo=- traceparent=ausente retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=4 alvo=reservar_sala traceparent=00-250ce8d1051a068b62e796138934fda1-ca2396f481fc215d-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=5 alvo=reservar_sala traceparent=00-6c8f99b190fe8f41a5d548fc4f3ae841-8e3013b6f4b61e95-01 retry=sim
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] requestState rejected on tools/call: seal
+[srv] mcp method=tools/call id=6 alvo=reservar_sala traceparent=00-74b4129e3fc522a6c9b69d28b1882ff1-35e7538812640fe5-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[A4 primeira id da sessao 1] 1
+[A4 primeira id da sessao 2] 1
+[A4 ids concorrentes na mesma sessao] [1, 2, 3, 4]
+[A4 pausas independentes] {"a_enum": ["sala-garagem"], "b_enum": ["sala-mirante"], "estados_distintos": true}
+[srv] mcp method=tools/list id=1 alvo=- traceparent=00-74fa016b47ed9f14b748caa4ec4719a8-4b790642f9d403a1-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/list id=1 alvo=- traceparent=00-c347f63aecb9a4bcaea720ac39a1a066-6aa4053b67700cfa-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/list id=1 alvo=- traceparent=00-b60f4dd603b38adc40d077d6feceef16-de99b3d49f67dae9-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/list id=2 alvo=- traceparent=00-0664e63890ef300b12ffd3c2758318f2-b2f463f8fdd004f1-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=3 alvo=reservar_sala traceparent=00-ee7cb608a2d70113d7206fbfc75f35eb-e7ff620f94594c35-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=4 alvo=reservar_sala traceparent=00-2e8ae835eb3f96796299b4da5607ef54-2e013132e43f8025-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[A4 sessao sem tools/list: requests emitidos (metodo, com traceparent)] [["tools/call", true], ["tools/list", false]]
+[srv] mcp method=tools/call id=1 alvo=reservar_sala traceparent=00-9fd5ac6e4b461ee3cb31bdd5b54d20e3-3ebe699de3d9a2d9-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/list id=2 alvo=- traceparent=ausente retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[A3 timeout tentativa 1] mcp.shared.exceptions.MCPError code=-32001: Request 'tools/list' timed out em 2.0s
+[A3 timeout tentativa 2] mcp.shared.exceptions.MCPError code=-32001: Request 'tools/list' timed out em 2.0s
+[A3 fora do contrato json-invalido] mcp.shared.exceptions.MCPError code=-32700: Failed to parse JSON response: 1 validation error for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]
+[A3 fora do contrato html-500] mcp.shared.exceptions.MCPError code=-32603: Server returned an error response
+[A3 fora do contrato texto-200] mcp.shared.exceptions.MCPError code=-32600: Unexpected content type: text/plain
+[A3 fora do contrato resulttype-desconhecido] pydantic_core._pydantic_core.ValidationError: 2 validation errors for union[CallToolResult,function-after[_require_one_field(), InputRequiredResult]]
+[A3 fora do contrato erro-jsonrpc-400] mcp.shared.exceptions.MCPError code=-32099: segredo
+[srv] mcp method=tools/list id=1 alvo=- traceparent=00-5e2119f825c6f31865c93d6f5d71e495-d013dd01421b469b-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=2 alvo=reservar_sala traceparent=00-2509bfa2c2a2c52778e7ca23b2e6f168-4eb27f6c988d56eb-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[A3 restart (sessao ociosa)] servidor reiniciado com a mesma chave entre a pausa e o retry
+[A3 retry depois do restart, mesma sessao] {"isError": false, "structured": {"reserva": "res-0003", "reservado": true, "sala": "sala-garagem", "inicio": "2026-11-03T16:00:00-03:00", "fim": "2026-11-03T17:00:00-03:00", "responsavel": "Jennifer", "politica": "2026-11-01", "motivo": null}, "texto": "{\n  \"reserva\": \"res-0003\",\n  \"reservado\": true,\n  \"sala\": \"sala-garagem\",\n  \"inicio\": \"2026-11-03T16:00:00-03:00\",\n  \"fim\": \"2026-11-03T17:00:00-03:00\",\n  \"responsavel\": \"Jennifer\",\n  \"politica\": \"2026-11-01\",\n  \"motivo\": null\n}"}
+[srv] mcp method=tools/call id=3 alvo=reservar_sala traceparent=00-4553e7bd7e09d2502f6d5ee4088894fa-31ce0c09f7545401-01 retry=sim
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/list id=1 alvo=- traceparent=00-1bf5d59911a8c9382de70b11cae21a6b-2fa81bdd121d89f4-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=resources/read id=2 alvo=politica://uso traceparent=00-32179d9c6add677bbeba6f3257fec24a-48c9b57511284a64-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=resources/read mcp-name=politica://uso meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[srv] mcp method=tools/call id=3 alvo=reservar_sala traceparent=00-c63348f3a02159bbb0241dd4a7815874-28a8011ab6b89b14-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[A3 retry depois do restart, turno novo] {"tipo": "CallToolResult", "isError": false, "sala": "sala-fusca"}
+[A4 ids dos dois turnos (contador do processo)] [1, 2, 3, 4]
+[A4 metodos dos dois turnos] ["tools/list", "resources/read", "tools/call", "tools/call"]
+[srv] mcp method=tools/call id=4 alvo=reservar_sala traceparent=00-ad9a37c70a3d5771a0d96512d7b1beee-61f5946bdce05d8a-01 retry=sim
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/call mcp-name=reservar_sala meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+[A3 sessao longa sem servidor: na chamada] asyncio.exceptions.CancelledError: Cancelled via cancel scope 253718be480 em 2.0s
+[A3 sessao longa: depois de o servidor subir] mcp.shared.exceptions.MCPError code=-32000: Connection closed
+[A3 sessao longa: saida do async with] ExceptionGroup(httpx2.ConnectError: All connection attempts failed)
+[A3 turno sem servidor: saida do async with] ExceptionGroup(httpx2.ConnectError: All connection attempts failed) em 2.0s
+[A3 turno sem servidor: desfecho decidido dentro do bloco] null
+[A3 turno seguinte com o servidor de volta] funcionou
+[A3 MCPError levantado dentro do async with] ExceptionGroup(ExceptionGroup(mcp.shared.exceptions.MCPError code=-32602: levantado dentro do bloco))
+[srv] mcp method=tools/list id=6 alvo=- traceparent=00-c5a6387d6f0f79e9ae95696057e7ba98-cd58439f47b9888c-01 retry=nao
+[srv] espiao mcp-protocol-version=2026-07-28 mcp-method=tools/list mcp-name=- meta={"protocolVersion":"2026-07-28","clientInfo":{"name":"agente-central-de-salas","version":"1.0.0"},"clientCapabilities":{"elicitation":{"form":{}}}}
+
+# spike_a2a.py (agente/.venv/Scripts/python.exe -I specs/002-agente-a2a/spike/spike_a2a.py)
+[A8 valido W08] ["4bf92f3577b34da6a3ce929d0e0e4736", "01"]
+[A8 flags 00] ["4bf92f3577b34da6a3ce929d0e0e4736", "00"]
+[A8 flags ff (bits reservados)] ["4bf92f3577b34da6a3ce929d0e0e4736", "01"]
+[A8 maiusculo] null
+[A8 trace-id zerado] null
+[A8 span-id zerado] null
+[A8 versao ff] null
+[A8 versao 00 com campo extra] null
+[A8 versao 01 com campo extra] ["4bf92f3577b34da6a3ce929d0e0e4736", "01"]
+[A8 versao 01 colada] null
+[A8 curto] null
+[A8 lixo] null
+[A8 dois headers] null
+[A8 ausente] null
+[A8 1000 span-ids novos distintos e diferentes do recebido] true
+[A6 getaddrinfo localhost] ["::1", "127.0.0.1"]
+[A6 host=127.0.0.1: escutando em] ["127.0.0.1"]
+[A6 host=127.0.0.1: GET card via 127.0.0.1 (status, segundos)] [200, 0.0]
+[A6 host=127.0.0.1: GET card via localhost (status, segundos)] [200, 2.02]
+[A6 host=localhost: escutando em] ["127.0.0.1", "::1"]
+[A6 host=localhost: GET card via 127.0.0.1 (status, segundos)] [200, 0.0]
+[A6 host=localhost: GET card via localhost (status, segundos)] [200, 0.0]
+[A6 sockets 127.0.0.1 + ::1: escutando em] ["127.0.0.1", "::1"]
+[A6 sockets 127.0.0.1 + ::1: GET card via 127.0.0.1 (status, segundos)] [200, 0.0]
+[A6 sockets 127.0.0.1 + ::1: GET card via localhost (status, segundos)] [200, 0.0]
+[A6 POST /a2a com traceparent] [200, {"jsonrpc": "2.0", "id": 1, "result": {"traceparent": ["00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"], "metodo": "GetTask"}}]
+[A6 POST /a2a com header TraceParent (caixa mista)] [200, {"jsonrpc": "2.0", "id": 2, "result": {"traceparent": ["00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"], "metodo": "x"}}]
+[A6 POST /a2a sem traceparent] [200, {"jsonrpc": "2.0", "id": 3, "result": {"traceparent": [], "metodo": "x"}}]
+[A6 POST /a2a corpo invalido] [200, {"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "Parse error"}}]
+[A6 GET /a2a (metodo nao permitido)] 405
+[A6 POST no card (metodo nao permitido)] [405, "Method Not Allowed"]
+[A6 caminho desconhecido] 404
+[A7 conferir e mudar sem await: respostas] ["{\"error\": {\"code\": -32004}}", "{\"result\": {\"state\": \"TASK_STATE_COMPLETED\"}}"]
+[A7 conferir e mudar sem await: retries disparados] 1
+[A7 await entre conferir e mudar: respostas] ["{\"result\": {\"state\": \"TASK_STATE_COMPLETED\"}}", "{\"result\": {\"state\": \"TASK_STATE_COMPLETED\"}}"]
+[A7 await entre conferir e mudar: retries disparados] 2

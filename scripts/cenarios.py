@@ -278,13 +278,13 @@ def replay_completo(url: str) -> bool:
         nome, dados = exemplo(numero)
         ok &= relatar(nome, comparar_inteiro(dados, *post(url, dados["request"]["body"], dados["request"]["headers"])))
 
-    # W03: o requestState muda a cada execucao (nonce) e a chave depende do modulo do resolver.
+    # exemplo 03: o requestState muda a cada execucao (nonce) e a chave depende do modulo do resolver.
     nome, w03 = exemplo("03")
     status, corpo = post(url, w03["request"]["body"], w03["request"]["headers"])
     achada = pausa_de(corpo)
     if achada is None:
         relatar(nome, comparar_inteiro(w03, status, corpo))
-        print("  sem pausa: W04 nao pode rodar")
+        print("  sem pausa: o exemplo 04 nao pode rodar")
         return False
     chave, estado = achada
     esperado = copy.deepcopy(w03)
@@ -312,7 +312,7 @@ def replay_completo(url: str) -> bool:
     status, corpo = post(url, com_estado(w11["request"]["body"], *achada), w11["request"]["headers"])
     ok &= relatar(f"{nome} (chave e requestState da pausa)", comparar_inteiro(w11, status, corpo))
 
-    # W06: a mensagem cita a chave do resolver, que varia; o contrato fixa codigo, status e data.
+    # exemplo 06: a mensagem cita a chave do resolver, que varia; o contrato fixa codigo, status e data.
     nome, w06 = exemplo("06")
     status, corpo = post(url, w06["request"]["body"], w06["request"]["headers"])
     erro_esperado = w06["response"]["body"]["error"]
