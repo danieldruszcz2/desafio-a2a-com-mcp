@@ -302,7 +302,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
 
 **Independent Test**: com o agente recém-iniciado e o servidor MCP ligado ou não, o subcomando `card` não acha nenhuma divergência com o W07.
 
-- [ ] T017 [P] [US1] Em `agente/agente/a2a.py`, criar a constante `CARD`: um `dict` com o conteúdo de `response.body` de `exemplos/wire/07-a2a-agent-card.json`, campo a campo e na mesma ordem.
+- [X] T017 [P] [US1] Em `agente/agente/a2a.py`, criar a constante `CARD`: um `dict` com o conteúdo de `response.body` de `exemplos/wire/07-a2a-agent-card.json`, campo a campo e na mesma ordem.
   - Campos: `name`, `description`, `provider`, `version`, `supportedInterfaces`, `capabilities`, `defaultInputModes`, `defaultOutputModes` e `skills`.
   - `supportedInterfaces` tem a URL `http://127.0.0.1:7300/a2a`, `protocolBinding` `JSONRPC` e `protocolVersion` `1.0`.
   - Os três campos de `capabilities` ficam em `false`.
@@ -311,7 +311,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
   O card não é lido do exemplo em tempo de execução. Os textos dele ficam junto da rota, e não em `mensagens.py` (data-model). `criar_app` ganha `Route("/.well-known/agent-card.json", card, methods=["GET"])`, em que `async def card(request)` devolve `JSONResponse(CARD)`.
 
   A URL do card é sempre a do W07, qualquer que seja `AGENTE_PORT`. Nenhum dado de Task, de pausa ou do servidor MCP entra no card (FR-005).
-- [ ] T018 [P] [US1] Em `scripts/cenarios_a2a.py`, criar o subcomando `card`:
+- [X] T018 [P] [US1] Em `scripts/cenarios_a2a.py`, criar o subcomando `card`:
   - faz `GET <agente>/.well-known/agent-card.json` com `urllib` e imprime o status HTTP e o corpo;
   - compara o corpo, campo a campo, com `response.body` do exemplo 07, usando `exemplo`, `divergencias` e `relatar` importados de `scripts/cenarios.py`. A saída é `igual`, ou os caminhos que divergem;
   - o código de saída é 0 só com HTTP 200 e nenhuma divergência.
@@ -327,7 +327,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
 - o `GetTask` da mesma Task;
 - a sequência de requests no `servidor.log`.
 
-- [ ] T019 [P] [US2] Criar `agente/agente/tarefas.py`, puro e sem `await`, com o que o caminho livre usa do data-model:
+- [X] T019 [P] [US2] Criar `agente/agente/tarefas.py`, puro e sem `await`, com o que o caminho livre usa do data-model:
   - os estados, como constantes `str`: `SUBMITTED`, `WORKING`, `INPUT_REQUIRED`, `COMPLETED`, `CANCELED` e `FAILED`, com os valores `TASK_STATE_…`, e `TERMINAIS = frozenset({COMPLETED, CANCELED, FAILED})`;
   - `novo_id(prefixo)`, que devolve `f"{prefixo}-{secrets.token_hex(6)}"`, com 12 hex minúsculos;
   - `Tarefa`, como `dataclass(slots=True)`:
@@ -347,7 +347,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
     - não há `timestamp`.
 
   O módulo não usa `StrEnum` nem `datetime` (Python 3.10, research A10). A pendência e as transições da pausa entram em T030.
-- [ ] T020 [US2] Criar `agente/agente/ponte.py` com o turno de abertura no caminho livre. Depende de T009 e T019.
+- [X] T020 [US2] Criar `agente/agente/ponte.py` com o turno de abertura no caminho livre. Depende de T009 e T019.
   - Os desfechos internos, como `dataclass(frozen=True)`: `Concluida(reserva: dict[str, str])` e `Falhou(texto: str)`. `Pausada` e `Recusada` entram na A3.
   - `async def abrir(url, tarefa, pedido, span)` tem a assinatura do plan, mais a URL do servidor MCP, que `criar_app(url)` repassa. Tudo acontece num único `cliente_mcp.turno(url)`, com um `traceparent(tarefa.trace, span)` novo em cada request:
     1. `listar`. Se a lista não tiver `reservar_sala`, ou se algum campo de `inputSchema.required` dela não estiver entre `sala`, `inicio`, `fim` e `responsavel`, o desfecho é `Falhou(FERRAMENTA_INDISPONIVEL)`, sem `tools/call` (FR-021). Só a primeira página conta.
@@ -359,7 +359,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
     - `Falhou` chama `tarefa.falhar(texto)`.
 
   `ponte.py` importa de `mcp.types` só os tipos de resultado que inspeciona.
-- [ ] T021 [US2] Em `agente/agente/a2a.py`, criar o endpoint `Route("/a2a", rpc, methods=["POST"])`, com `async def rpc(request)`, na ordem de `specs/002-agente-a2a/contracts/erros-jsonrpc.md`. Depende de T017, T019 e T020.
+- [X] T021 [US2] Em `agente/agente/a2a.py`, criar o endpoint `Route("/a2a", rpc, methods=["POST"])`, com `async def rpc(request)`, na ordem de `specs/002-agente-a2a/contracts/erros-jsonrpc.md`. Depende de T017, T019 e T020.
   - Constantes de protocolo no módulo:
     - os códigos `-32700`, `-32600`, `-32601`, `-32602`, `-32001`, `-32004` e `-32009`;
     - os `reason` `TASK_NOT_FOUND`, `UNSUPPORTED_OPERATION` e `VERSION_NOT_SUPPORTED`;
@@ -389,7 +389,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
     8. Responde `result.task` com `para_wire`, na hora e em qualquer estado. O `historyLength` é ignorado.
 
   O `SendMessage` com `taskId` entra em T024 e T033. Os handlers são `async def`, para que tudo rode no laço do asyncio (research A6 e A7). O `Content-Type` do request não é conferido.
-- [ ] T022 [P] [US2] Em `scripts/cenarios_a2a.py`, criar os subcomandos de A2A. A tarefa depende de T018, que mexe no mesmo arquivo:
+- [X] T022 [P] [US2] Em `scripts/cenarios_a2a.py`, criar os subcomandos de A2A. A tarefa depende de T018, que mexe no mesmo arquivo:
 
   | Subcomando | Efeito |
   |------------|--------|
@@ -411,7 +411,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
 
 **Independent Test**: pedir uma sala inexistente, um intervalo fora da política, um texto fora do formato e um pedido com o servidor MCP desligado, e conferir em cada Task o estado, a mensagem de status e o histórico.
 
-- [ ] T023 [US3] Completar `agente/agente/ponte.py` com as falhas da tool e da ponte. Depende de T020.
+- [X] T023 [US3] Completar `agente/agente/ponte.py` com as falhas da tool e da ponte. Depende de T020.
   - `_traduzir` ganha as outras linhas da tabela do data-model:
 
     | Resultado | Condição | Desfecho |
@@ -429,7 +429,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
     - O desfecho é sempre aplicado, para que nenhuma Task fique em `TASK_STATE_WORKING` (data-model).
 
   Não há retry automático em falha de conexão (research A3).
-- [ ] T024 [US6] Em `agente/agente/a2a.py`, tratar o `SendMessage` com `taskId` pelas conferências 8 a 11 de `contracts/erros-jsonrpc.md`, que não dependem da pausa. Depende de T021.
+- [X] T024 [US6] Em `agente/agente/a2a.py`, tratar o `SendMessage` com `taskId` pelas conferências 8 a 11 de `contracts/erros-jsonrpc.md`, que não dependem da pausa. Depende de T021.
   8. A Task existe. Senão, `-32001` `TASK_NAO_ENCONTRADA` com `TASK_NOT_FOUND`, e nenhuma Task é criada (FR-009).
   9. O `contextId` da mensagem, se veio, é igual ao da Task. Senão, `-32602` `CONTEXTO_DIVERGENTE`, e a Task não muda (A2A §3.4.3).
   10. A Task não está em estado terminal. Senão, `-32004` `TASK_TERMINAL` com `UNSUPPORTED_OPERATION` (FR-009).
@@ -439,7 +439,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
 
 ### Fechamento da fatia A2
 
-- [ ] T025 [US3] Revisar a origem do código da fatia, em `agente/agente/a2a.py`, `agente/agente/tarefas.py`, `agente/agente/ponte.py` e `scripts/cenarios_a2a.py`, com a mesma regra de T013:
+- [X] T025 [US3] Revisar a origem do código da fatia, em `agente/agente/a2a.py`, `agente/agente/tarefas.py`, `agente/agente/ponte.py` e `scripts/cenarios_a2a.py`, com a mesma regra de T013:
 
   | Ponto | Plan (deve estar no código) | Spike (não pode aparecer) |
   |-------|-----------------------------|---------------------------|
@@ -447,16 +447,16 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
   | rotas e erros | `criar_app(url)` com as conferências de `contracts/erros-jsonrpc.md` e as constantes de `mensagens.py` | `app_base()`, o `rpc` de eco e literais de erro |
   | servidor | o boot de `__main__.py` | a classe `Servidor` em thread e `soquetes(porta)` |
   | HTTP do ensaio | as funções de `scripts/cenarios.py`, importadas | o `post` e o `get` do spike |
-- [ ] T026 [US1] Checkpoint A2, o card (Q1), com o agente recém-iniciado e o servidor MCP desligado:
+- [X] T026 [US1] Checkpoint A2, o card (Q1), com o agente recém-iniciado e o servidor MCP desligado:
   - `python3 scripts/cenarios_a2a.py --agente http://127.0.0.1:<pa> card` dá HTTP 200 e `igual` (US1, cenários 1 e 2);
   - com um servidor MCP recém-iniciado, depois de `pedir sala-porao 09:00 10:00 Doc`, o `card` continua `igual`, com o mesmo corpo (cenário 3);
   - `curl -s -o /dev/null -w "%{time_total}\n"` no card fica abaixo de 0,1 s, tanto por `localhost` quanto por `127.0.0.1`;
   - `curl -X POST` no card e `curl -X GET` em `/a2a` dão 405, e um caminho desconhecido dá 404.
-- [ ] T027 [US2] Checkpoint A2, o validador, contra os dois processos recém-iniciados:
+- [X] T027 [US2] Checkpoint A2, o validador, contra os dois processos recém-iniciados:
   - continuam passando `PASS 01` a `PASS 20`, e passam também `PASS 21` a `PASS 26` e `PASS 35`;
   - as verificações 27 a 34 e 36 dependem da ponte e podem falhar nesta fatia. As que passarem por acaso, como a 31 e a 34, não contam para o checkpoint;
   - o `agente.log` tem só a linha de boot, mais o `SEM_IPV6` se o boot avisou, e nenhuma `FALHA_INTERNA`. `grep -c "v1\." agente.log` dá 0.
-- [ ] T028 [US3] Checkpoint A2, complemento com os cenários do quickstart que o validador não cobre. Cada grupo parte dos dois processos recém-iniciados.
+- [X] T028 [US3] Checkpoint A2, complemento com os cenários do quickstart que o validador não cobre. Cada grupo parte dos dois processos recém-iniciados.
   1. Q3 (US2, cenários 1 a 3, 5 e 6):
      - `pedir sala-porao 09:00 10:00 Doc` dá:
        - `TASK_STATE_COMPLETED`, com `Reserva res-0003 confirmada na sala-porao.`;
@@ -492,7 +492,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
      | `enviar escolha=sala-mirante --task <concluida> --context ctx-000000000000` | `-32602`, `CONTEXTO_DIVERGENTE` |
 
   Em todos os grupos, o `agente.log` não tem `FALHA_INTERNA`.
-- [ ] T029 [US3] Higiene e preparação do commit manual da fatia A2, com os mesmos itens de T016:
+- [X] T029 [US3] Higiene e preparação do commit manual da fatia A2, com os mesmos itens de T016:
   - os arquivos são `agente/agente/a2a.py`, `agente/agente/tarefas.py`, `agente/agente/ponte.py` e `scripts/cenarios_a2a.py`;
   - o staging é `git add agente/ scripts/`;
   - a mensagem sugerida é, por exemplo, `feat: Change - A2: Agent Card, SendMessage e GetTask com reserva livre e falhas em TASK_STATE_FAILED`;
