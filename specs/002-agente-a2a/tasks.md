@@ -691,7 +691,7 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
 
 **Purpose**: README do agente, saída do validador, clone limpo e cenários manuais ponta a ponta da marca M.
 
-- [ ] T047 Em `README.md`, completar "Como rodar" com a parte do agente. A parte do servidor MCP continua como está:
+- [X] T047 Em `README.md`, completar "Como rodar" com a parte do agente. A parte do servidor MCP continua como está:
   - em "Pré-requisitos", o uv baixa o Python 3.10 fixado em `servidor-mcp/.python-version` e em `agente/.python-version`, e o Python do sistema serve ao validador e a `scripts/`;
   - uma subseção "Agente A2A", depois de "Servidor MCP", com:
     - `cd agente && uv sync` e `uv run python -m agente`, num terminal separado, com o servidor MCP no ar ou não;
@@ -718,14 +718,14 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
     - o agente também escuta em `::1`, então só os requests ao servidor MCP pagam a espera do `localhost`.
 
   Os comandos usam `python3` e a porta padrão. O PowerShell só aparece onde há variável de ambiente. O texto não cita ids de requisito nem de tarefa.
-- [ ] T048 Em `README.md`, preencher "Onde a ponte acontece", com o arquivo e a função de cada ponto, conferidos contra o código final:
+- [X] T048 Em `README.md`, preencher "Onde a ponte acontece", com o arquivo e a função de cada ponto, conferidos contra o código final:
   - `agente/agente/ponte.py`, `pausar`: o `input_required` cru vira `TASK_STATE_INPUT_REQUIRED`, com a linha `alternativas: …`, e a pendência fica guardada na Task. A pendência tem o requestState, a chave do `inputRequests`, as alternativas e os argumentos;
   - `agente/agente/ponte.py`, `receber_resposta` e `retomar`: a continuação confere a escolha contra a pendência e repete a pausa, sem request MCP, ou dispara o retry;
   - `agente/agente/cliente_mcp.py`, `chamar`: o requestState e o `inputResponses` voltam ao servidor sem alteração, num `tools/call` com id novo. `SessaoAgente` é o motivo pelo qual nada responde à elicitation sozinho;
   - `agente/agente/tarefas.py`: onde fica o estado das Tasks, no `dict` do processo, e a `Pendencia`.
 
   A seção abre com um resumo curto do caminho de um pedido, do `SendMessage` até o retry.
-- [ ] T049 Em `README.md`, acrescentar a "Decisões técnicas" a parte do agente, em palavras próprias e sem ids:
+- [X] T049 Em `README.md`, acrescentar a "Decisões técnicas" a parte do agente, em palavras próprias e sem ids:
   - uma sessão MCP por turno da Task, com os ids de JSON-RPC saindo de um contador do processo, e por que não uma sessão por processo ou por Task;
   - o `tools/call` vai por `send_request`, para não disparar o `tools/list` escondido do `call_tool`;
   - a capability `{"elicitation": {"form": {}}}` vem de uma subclasse do `ClientSession`. Essa é uma limitação do SDK documentada, como pede o princípio X:
@@ -742,11 +742,11 @@ description: "Lista de tarefas da feature agente-a2a, em três fatias com checkp
   - as regras do trace W3C: só o bit `sampled` é repassado, há um span novo por request, e não há OpenTelemetry;
   - a escuta em `127.0.0.1` e em `::1`, e `AGENTE_PORT` com o card fixo;
   - as Tasks ficam em memória.
-- [ ] T050 Em `README.md`, preencher "Saída do validador" com a saída completa de uma execução nova, contra os dois processos recém-iniciados, num bloco `text`, precedida do comando usado. Depois, conferir o README inteiro:
+- [X] T050 Em `README.md`, preencher "Saída do validador" com a saída completa de uma execução nova, contra os dois processos recém-iniciados, num bloco `text`, precedida do comando usado. Depois, conferir o README inteiro:
   - ele tem exatamente as quatro seções, nesta ordem: "Como rodar", "Onde a ponte acontece", "Decisões técnicas" e "Saída do validador";
   - a busca de higiene, com o mesmo padrão, aplicada a `README.md`, sai vazia;
   - os comandos citados funcionam como estão escritos.
-- [ ] T051 Preparação do commit manual do polimento:
+- [X] T051 Preparação do commit manual do polimento:
   - o arquivo é `README.md`, e o staging é `git add README.md`;
   - a mensagem sugerida é, por exemplo, `docs: README com o agente A2A, a ponte e a saida do validador`;
   - se ainda não tiver sido feito, a execução lembra também o commit de documentação: `git add .specify/memory/constitution.md specs/002-agente-a2a/`, com uma mensagem como `docs: constitution, especificacao, plano e tarefas do agente A2A`. O clone limpo de T053 e T054 precisa dos dois commits, porque o servidor espião do Q2 fica em `specs/`;
