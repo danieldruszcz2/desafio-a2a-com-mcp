@@ -75,6 +75,8 @@ mcp method=<método> id=<id> alvo=<tool ou uri> traceparent=<valor|ausente> retr
 
 `retry=sim` indica que o request trouxe um requestState. O valor do requestState nunca é escrito no log.
 
+Os corpos de `exemplos/wire/` servem para chamar o servidor direto com `curl`. No retry, porém, a chave do `inputResponses` precisa ser a mesma que veio no `inputRequests` da resposta de conflito. O SDK monta essa chave como `<módulo>:<nome do resolver>`, e este servidor emite `servidor_mcp.servidor:escolha_de_sala`. Os exemplos 04 e 11 trazem `__main__:escolha_de_sala`, porque o servidor que os capturou rodava como script. Com a chave dos exemplos, o servidor não encontra a resposta e faz a pergunta de novo: `input_required`, HTTP 200, sem reserva. Com a chave devolvida pelo servidor, o retry conclui com `resultType` igual a `complete`.
+
 ### Agente A2A
 
 Num segundo terminal, a partir da raiz do clone, instale as dependências travadas no `uv.lock` e suba o agente:
@@ -128,7 +130,7 @@ As Tasks ficam na memória do processo e se perdem quando o agente é reiniciado
 
 ### Fluxo completo com curl
 
-Com os dois processos recém-iniciados e os valores padrão, este passo a passo percorre o fluxo pelo agente, em bash. Primeiro, defina uma função que envia um corpo JSON-RPC ao agente e formata a resposta. Argumentos extras vão para o `curl`:
+Com os dois processos recém-iniciados e os valores padrão, este passo a passo percorre o fluxo pelo agente, em bash. Se o validador acabou de rodar, reinicie os dois processos antes: as reservas que ele cria mudam as respostas abaixo, como explicado em [Validador](#validador). Primeiro, defina uma função que envia um corpo JSON-RPC ao agente e formata a resposta. Argumentos extras vão para o `curl`:
 
 ```bash
 a2a() { curl -s http://127.0.0.1:7300/a2a -H 'Content-Type: application/json' -d "$1" "${@:2}" | python3 -m json.tool; }
@@ -212,6 +214,8 @@ O validador cria reservas, e elas ficam só na memória do servidor MCP. Por iss
 - Com os dois processos recém-iniciados, as 36 verificações passam e o validador termina com código 0.
 - Com só o servidor MCP no ar, passam as verificações 1 a 20. As verificações 21 a 36 dependem do agente e falham, e o código de saída é 1.
 - No Windows, `localhost` pode resolver primeiro para `::1`. O agente também escuta em `::1` e responde na hora. O servidor MCP escuta só em `127.0.0.1`, então cada request do validador direto a ele espera cerca de 2 segundos pelo fallback. A rodada passa assim mesmo, só fica mais lenta.
+
+Reinicie os dois processos também depois do validador, antes de seguir para o [fluxo completo com curl](#fluxo-completo-com-curl) ou para qualquer pedido manual. Ao fim de uma rodada, a `sala-fusca` e a `sala-mirante` ficam ocupadas das 14h às 15h de 2026-11-03. Nesse estado, o pedido da `sala-garagem` nesse horário não tem alternativa, e a Task termina em `TASK_STATE_FAILED` com `Sem alternativas disponiveis no intervalo`, em vez de pausar com `alternativas: sala-fusca, sala-mirante`. É a regra do servidor funcionando sobre as reservas que o validador deixou, e não uma falha da ponte.
 
 Com os processos em outras portas, passe as mesmas ao validador em `--agente` e `--mcp`, e o caminho em `--caminho-mcp` se `MCP_PATH` mudou. No Git Bash do Windows, o `--caminho-mcp` também precisa do prefixo `MSYS_NO_PATHCONV=1`, pelo mesmo motivo do servidor.
 
